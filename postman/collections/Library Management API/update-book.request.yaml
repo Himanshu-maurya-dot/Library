@@ -1,0 +1,28 @@
+$kind: http-request
+method: PUT
+url: '{{baseUrl}}/books/{{bookId}}'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Advanced Java",
+      "author": "James Gosling"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200, 204, or 404', function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]);
+      });
+
+      const hasBody = pm.response.text() && pm.response.text().trim().length > 0;
+      if (hasBody) {
+        pm.test('Response is JSON (when body exists)', function () {
+          pm.response.to.be.json;
+        });
+      }

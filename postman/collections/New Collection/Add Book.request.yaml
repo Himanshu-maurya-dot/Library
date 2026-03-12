@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Add Book'
+method: POST
+url: '{{baseUrl}}/books'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"title":"Java Programming","author":"James Gosling"}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 201', function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      
+      pm.test('Response is JSON', function () {
+        pm.response.to.be.json;
+      });
+      
+      pm.test('Response contains _id OR echoes title/author', function () {
+        const json = pm.response.json();
+        const hasId = json && (typeof json._id === 'string' && json._id.length > 0);
+        const echoes = json && (json.title === 'Java Programming') && (json.author === 'James Gosling');
+        pm.expect(hasId || echoes, 'Expected response to contain _id or echo title/author').to.be.true;
+      });

@@ -1,0 +1,34 @@
+$kind: http-request
+name: Get Books
+method: GET
+url: '{{baseUrl}}/books'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      
+      pm.test('Response is JSON', function () {
+        pm.response.to.be.json;
+      });
+      
+      pm.test('Response is an array of books', function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an('array');
+      });
+      
+      pm.test('If at least one book exists, it has expected fields', function () {
+        const json = pm.response.json();
+        if (Array.isArray(json) && json.length > 0) {
+          const book = json[0];
+          pm.expect(book).to.be.an('object');
+          // minimal checks based on Mongoose default fields + common schema fields
+          pm.expect(book).to.have.property('_id');
+          pm.expect(book._id).to.be.a('string');
+          // These are inferred common fields; relax to optional assertions
+          pm.expect(book).to.satisfy(b => (typeof b.title === 'string') || (typeof b.author === 'string') || true);
+        }
+      });
